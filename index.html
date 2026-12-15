@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pixel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumi: home screen widgets for Android</title>
+<meta name="description" content="Free home screen widgets for Android 12 and up, in ink, dots, pixel, paper and classic themes. Clocks with googly eyes, app groups, a fresh to-do list every day.">
+<meta name="theme-color" content="#E8F8EE">
+<meta property="og:title" content="Sumi: home screen widgets for Android">
+<meta property="og:description" content="Free home screen widgets for Android 12 and up. Clocks with googly eyes, app groups with your own picture, a fresh to-do list every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://1mystic.github.io/sumi-app/">
+<meta property="og:image" content="https://1mystic.github.io/sumi-app/sumi.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='19' cy='32' r='15' fill='%23fff' stroke='%2315161A' stroke-width='5'/%3E%3Ccircle cx='45' cy='32' r='15' fill='%23fff' stroke='%2315161A' stroke-width='5'/%3E%3Ccircle cx='22' cy='34' r='6' fill='%2315161A'/%3E%3Ccircle cx='48' cy='34' r='6' fill='%2315161A'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Doto";src:url(fonts/doto.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Pixelify Sans";src:url(fonts/pixelify.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg1:#F1ECFF;--bg2:#FFE3D3;--ink:#15161A;--muted:#3F4050;--accent:#2B3A9E;--btn-text:#fff;
+  --h1:#FCDCD0;--h2:#F9D0CB;--h3:#F6CBCB;--ground:#F2C9CE;
+  --card:rgba(255,255,255,.7);--eye:#fff;--pupil:#15161A;--r:24px;--panel:#1E1D2A;
+  --head:"Bagel Fat One",system-ui,sans-serif;--hw:400;
+}
+[data-theme=dot]{
+  --bg1:#F0E9ED;--bg2:#E3D5D9;--ink:#1B1A1F;--muted:#3A3640;--accent:#B3261E;
+  --h1:#E0D3D8;--h2:#D9CAD0;--h3:#D3C3CA;--ground:#CDBCC3;
+  --card:rgba(255,255,255,.6);--pupil:#B3261E;--r:20px;--panel:#26232A;
+  --head:"Doto",system-ui,sans-serif;--hw:900;
+}
+[data-theme=pixel]{
+  --bg1:#E8F8EE;--bg2:#C9EED8;--ink:#1F1B3A;--muted:#2F2B4F;--accent:#3E3777;
+  --h1:#BDE6CE;--h2:#B2E0C5;--h3:#A8DABD;--ground:#9FD5B5;--eye:#F4F0FF;
+  --card:rgba(244,240,255,.8);--pupil:#3E3777;--r:3px;--panel:#1F1B3A;
+  --head:"Pixelify Sans",system-ui,sans-serif;--hw:700;
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--ground);overflow-x:hidden}
+h1,h2,h3{font-family:var(--head);font-weight:var(--hw);line-height:1.05;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+
+/* hero */
+.hero{overflow:hidden;background:linear-gradient(175deg,var(--bg1),var(--bg2) 85%);position:relative;transition:background .4s}
+.top{display:grid;grid-template-columns:minmax(0,26rem) minmax(0,1fr);gap:28px 48px;align-items:center;padding-top:clamp(28px,6vw,64px)}
+.top h1{font-size:clamp(3.4rem,9vw,5.6rem)}
+.lede{margin-top:14px;font-size:1.2rem;max-width:24rem}
+.get{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.btn{display:inline-block;background:var(--accent);color:var(--btn-text);text-decoration:none;font-weight:700;font-size:1.1rem;padding:14px 26px;border-radius:999px;border:2px solid var(--accent);transition:transform .15s}
+[data-theme=pixel] .btn{border-radius:3px}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.ver{font-size:.95rem;color:var(--muted)}
+.desk{margin-top:12px;color:var(--muted);font-size:.98rem}
+.clockbox{display:flex;flex-direction:column;align-items:center;gap:14px}
+.clock{display:block;width:min(100%,640px);height:auto;cursor:pointer;touch-action:manipulation;overflow:visible;border:0;background:none;padding:0}
+.clock svg{display:block;width:100%;height:auto;overflow:visible}
+.clock .dg{fill:var(--ink)}
+.clock .ew{fill:var(--eye)}
+.clock .pu{fill:var(--pupil);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.sw{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--card)}
+[data-theme=pixel] .sw{border-radius:3px}
+.sw button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:7px 18px;border-radius:999px;cursor:pointer}
+[data-theme=pixel] .sw button{border-radius:2px}
+.sw button[aria-checked=true]{background:var(--accent);color:var(--btn-text)}
+.hint{font-size:.92rem;color:var(--muted);text-align:center}
+.stage{position:relative;margin-top:26px;height:clamp(250px,34vw,400px)}
+.hills{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+.chars{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(1100px,100%);display:flex;justify-content:center;align-items:flex-end;padding:0 8px;height:100%}
+.char{flex:0 1 auto;min-width:0;border:0;background:none;padding:0;margin:0 -1.5%;cursor:pointer;touch-action:manipulation;display:block;height:auto;line-height:0}
+.char img{display:block;height:clamp(150px,27vw,330px);width:auto;max-width:100%;pointer-events:none;-webkit-user-drag:none}
+.char:nth-child(2) img{height:clamp(160px,29vw,350px)}
+.char:nth-child(4) img{height:clamp(130px,24vw,290px)}
+.ground{position:absolute;left:0;bottom:-1px;width:100%;height:26px;display:block}
+[data-theme=pixel] .hills path,[data-theme=pixel] .ground path{shape-rendering:crispEdges}
+
+/* sections */
+section{padding:clamp(44px,7vw,84px) 0}
+h2{font-size:clamp(2rem,5vw,3rem);margin-bottom:12px}
+.sub{max-width:34rem;color:var(--muted)}
+.bench{margin-top:34px;display:flex;flex-wrap:wrap;gap:22px 26px;align-items:flex-start}
+.w{background:var(--card);border-radius:var(--r);padding:18px 20px}
+.w h3{font-size:1.5rem;margin-bottom:8px}
+[data-theme=pixel] .w{border:2px solid var(--ink)}
+.todo{width:min(100%,340px)}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo li button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;font:inherit;color:var(--ink);padding:7px 0;cursor:pointer;border-radius:8px}
+.box{flex:none;width:24px;height:24px;border:2.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+[data-theme=pixel] .box{border-radius:0}
+[data-theme=dot] .box{border-radius:7px}
+.box svg{width:14px;height:14px;opacity:0;stroke:var(--btn-text);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[aria-checked=true] .box{background:var(--ink)}
+[aria-checked=true] .box svg{opacity:1}
+[data-theme=pixel] [aria-checked=true] .box{background:var(--accent);border-color:var(--accent)}
+[aria-checked=true] .tx{text-decoration:line-through;color:var(--muted)}
+.left{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.65);border-radius:999px;padding:6px 8px 6px 16px;font-size:.95rem}
+[data-theme=pixel] .left{border-radius:3px}
+.left button{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;padding:6px 10px;cursor:pointer;border-radius:999px}
+.left button:disabled{color:var(--muted);cursor:default}
+.gwrap{width:min(100%,300px)}
+.gfront{display:block;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+.gfront img{display:block;height:170px;width:auto;margin:0 auto}
+.gfront span{display:block;font-family:var(--head);font-weight:var(--hw);font-size:1.5rem;margin-top:2px}
+.gpanel{background:var(--panel);color:#fff;border-radius:var(--r);padding:16px 18px 20px}
+.gpanel[hidden]{display:none}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.gh b{font-family:var(--head);font-weight:var(--hw);font-size:1.5rem}
+.gh button{font:inherit;font-weight:700;color:#fff;background:none;border:0;cursor:pointer;padding:6px 8px;border-radius:8px}
+.gpanel :focus-visible{outline-color:#fff}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px;list-style:none;margin:0;padding:0}
+.apps li{text-align:center;font-size:.85rem}
+.apps svg{display:block;width:46px;height:46px;margin:0 auto 4px;padding:11px;border-radius:50%;background:rgba(255,255,255,.14);stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=pixel] .apps svg{border-radius:3px}
+.small{display:flex;flex-direction:column;gap:22px;width:min(100%,220px)}
+.bat{display:flex;align-items:center;gap:14px}
+.bat svg{width:62px;height:62px;flex:none}
+.bat b{display:block;font-family:var(--head);font-weight:var(--hw);font-size:1.6rem;line-height:1}
+.bat small,.cd small{color:var(--muted);font-size:.88rem}
+.cd b{display:block;font-family:var(--head);font-weight:var(--hw);font-size:2.4rem;line-height:1}
+.note{background:#FFF3A8;color:#2A2610;border-radius:6px;padding:14px 16px;font-size:.98rem;transform:rotate(-1.6deg);width:min(100%,200px);margin-top:6px}
+[data-theme=dot] .note{background:#F4E8A0}
+[data-theme=pixel] .note{background:#FFF3A8;border:2px solid var(--ink);border-radius:0}
+.more{margin-top:34px;max-width:36rem}
+.shot{display:block;width:100%;max-width:900px;height:auto;margin-top:34px;border-radius:var(--r)}
+
+.how{background:var(--bg1);transition:background .4s}
+.how .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22rem);gap:34px 56px}
+ol{margin:22px 0 0;padding-left:1.4rem;max-width:36rem}
+ol li{padding:5px 0 5px 6px;font-size:1.08rem}
+ol li::marker{font-family:var(--head);font-weight:var(--hw);color:var(--accent);font-size:1.15em}
+.warn{margin-top:20px;max-width:34rem;color:var(--muted)}
+.new h3{font-size:1.5rem;margin-bottom:8px}
+.new ul{margin:0;padding-left:1.1rem;color:var(--muted);font-size:.98rem}
+.new[hidden]{display:none}
+.priv{padding:34px 0 18px}
+.priv p{max-width:38rem}
+footer{padding:10px 0 46px;font-size:.98rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+
+@media (max-width:820px){
+  .top{grid-template-columns:1fr}
+  .how .wrap{grid-template-columns:1fr}
+  .clockbox{align-items:flex-start}
+  .sw{align-self:flex-start}
+  .hint{text-align:left}
+}
+@media (max-width:480px){
+  .stage{height:200px;margin-top:8px}
+  .char img,.char:nth-child(2) img,.char:nth-child(4) img{height:auto;width:27vw}
+  .char:nth-child(2) img{width:29vw}.char:nth-child(4) img{width:24vw}
+  .wrap{padding:0 16px}
+  .char{margin:0 -5%}
+  .gwrap,.todo,.small{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Sumi</h1>
+    <p class="lede">Free home screen widgets for Android 12 and up, in five themes, from googly ink to quiet classic.</p>
+    <div class="get">
+     <a class="btn" id="dl" href="https://github.com/1mystic/sumi-app/releases/latest/download/Sumi.apk">Download Sumi</a>
+     <span class="ver" id="ver" hidden></span>
+    </div>
+    <p class="desk" id="desk" hidden>Open this page on your Android phone to install it.</p>
+   </div>
+   <div class="clockbox">
+    <button class="clock" id="clock" type="button" aria-label="A live clock with googly eyes in the digits. Tap to make it jump."></button>
+    <div class="sw" role="radiogroup" aria-label="Theme">
+     <button type="button" role="radio" aria-checked="false" data-t="ink">Ink</button>
+     <button type="button" role="radio" aria-checked="false" data-t="dot">Dots</button>
+     <button type="button" role="radio" aria-checked="true" data-t="pixel">Pixel</button>
+    </div>
+    <p class="hint">That is your time. The eyes follow you.</p>
+   </div>
+  </div>
+ </div>
+ <div class="stage">
+  <svg class="hills" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+   <path fill="var(--h1)" d="M0 190C160 120 320 110 480 170S800 230 1000 140 1140 110 1200 130V400H0Z"/>
+   <path fill="var(--h2)" d="M0 270C200 190 380 200 560 250S900 300 1200 210V400H0Z"/>
+   <path fill="var(--h3)" d="M0 330C240 280 420 300 640 330S1000 340 1200 290V400H0Z"/>
+  </svg>
+  <div class="chars">
+   <button class="char" type="button"><img data-c="listener" src="img/listener-px.png" alt="A girl with headphones, in ink" width="520" height="600"></button>
+   <button class="char" type="button"><img data-c="glasses" src="img/glasses-px.png" alt="A spiky-haired boy with round glasses" width="518" height="600"></button>
+   <button class="char" type="button"><img data-c="cat" src="img/cat-px.png" alt="A black and white cat with a bell collar" width="582" height="600"></button>
+   <button class="char" type="button"><img data-c="rooftop" src="img/rooftop-px.png" alt="A caped figure seen from behind, scarf in the wind" width="487" height="600"></button>
+  </div>
+  <svg class="ground" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--ground)" d="M0 14C200 4 400 18 600 12S1000 4 1200 12V26H0Z"/></svg>
+ </div>
+</header>
+
+<main>
+<section id="widgets">
+ <div class="wrap">
+  <h2>Widgets you can poke</h2>
+  <p class="sub">These are drawn on this page, but they behave like the real ones. Tick something off. Tap the group.</p>
+  <div class="bench">
+   <div class="w todo" id="todo">
+    <h3>Today</h3>
+    <ul id="tl"></ul>
+    <div class="left"><span id="lt"></span><button type="button" id="bring">Bring here</button></div>
+   </div>
+   <div class="gwrap">
+    <button class="gfront" id="gopen" type="button" aria-expanded="false" aria-controls="gp"><img data-c="cat" src="img/cat-px.png" alt="" width="582" height="600"><span>People</span></button>
+    <div class="gpanel" id="gp" hidden>
+     <div class="gh"><b>People</b><button type="button" id="gclose">Close</button></div>
+     <ul class="apps">
+      <li><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Phone</li>
+      <li><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>Camera</li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Maps</li>
+      <li><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music</li>
+      <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>Mail</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</li>
+     </ul>
+    </div>
+   </div>
+   <div class="small">
+    <div class="w bat">
+     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ink)" stroke-opacity=".15" stroke-width="9"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="120 164" transform="rotate(-90 32 32)"/></svg>
+     <div><b>Battery</b><small>Charging</small></div>
+    </div>
+    <div class="w cd"><small>Countdown</small><b>12 days</b><small>to the trip</small></div>
+    <div class="note">Milk, stamps, call home.</div>
+   </div>
+  </div>
+  <p class="more">There is more in the app: a week strip, a month calendar, time left in the year, instant photos, an app dock, paper and classic themes, and wallpapers you can recolour.</p>
+  <img class="shot" src="sumi.jpg" alt="Sumi widgets on an Android 15 phone in the ink, dots and pixel themes: a clock, a to-do list, four app groups and a dock" width="1600" height="877" loading="lazy">
+ </div>
+</section>
+
+<section class="how" id="install">
+ <div class="wrap">
+  <div>
+   <h2>Install it</h2>
+   <ol>
+    <li>Open the downloaded file on your phone.</li>
+    <li>Allow installs from your browser if Android asks.</li>
+    <li>Open Sumi and pick a ready-made home screen, or a widget you like.</li>
+    <li>Tap <b>Add</b>, and your home screen asks where it goes.</li>
+   </ol>
+   <p class="warn">Play Protect may ask to scan Sumi, because it is not from the Play Store. Let it. When a new version is out, Sumi tells you and you install it yourself, like any download.</p>
+  </div>
+  <div class="new" id="new" hidden><h3>What's new</h3><ul id="nl"></ul></div>
+ </div>
+</section>
+</main>
+
+<div class="priv"><div class="wrap"><p>Your lists and pictures stay on your phone. Sumi goes online only to look for updates and, for cut-outs of busy pictures, to download Google's cut-out tool.</p></div></div>
+<footer><div class="wrap"><span>Sumi is free.</span><a href="https://github.com/1mystic/sumi-app">Sumi on GitHub</a></div></footer>
+
+<script>
+(function(){
+"use strict";
+var G={"ink":{"0":{"d":"M38.7 100Q25.1 100 16.6 93.9Q8 87.8 4 76.5Q0 65.3 0 50.1Q0 34.9 4.3 23.7Q8.5 12.5 17.1 6.2Q25.6 0 38.7 0Q51.7 0 60.3 6.2Q68.9 12.5 73.2 23.7Q77.5 34.9 77.5 50.1Q77.5 65.3 73.5 76.5Q69.5 87.8 60.9 93.9Q52.4 100 38.7 100ZM15.2 48.2Q15.2 52.4 17 56.1Q18.9 59.8 23.9 62.1Q29 64.3 38.7 64.3Q48.4 64.3 53.5 62.1Q58.6 59.8 60.4 56.1Q62.3 52.4 62.3 48.2Q62.3 43.8 60.4 40.4Q58.6 36.9 53.5 34.8Q48.4 32.7 38.7 32.7Q29 32.7 23.9 34.8Q18.9 36.9 17 40.4Q15.2 43.8 15.2 48.2Z","w":77.5,"eyes":[[38.7,48.5,23.5,23.5]]},"1":{"d":"M41.5 99.9Q34.9 99.9 31.2 95.8Q27.5 91.7 27.5 85.8V37.2H24.8Q23.9 40.3 20.8 42.7Q17.6 45.2 12.9 45.2Q7.7 45.2 3.9 41.7Q0 38.3 0 32Q0 27.3 2.2 24Q4.3 20.8 7.7 17.6L17.6 8.8Q22.8 4.2 27.3 2.1Q31.8 0 37.6 0Q42.3 0 46.4 2Q50.5 4.1 53 8.3Q55.5 12.6 55.5 19.5V85.8Q55.5 91.7 52 95.8Q48.4 99.9 41.5 99.9Z","w":55.5,"eyes":[]},"2":{"d":"M23.1 99.6Q17 99.6 11.7 98.2Q6.5 96.9 3.3 93.1Q0 89.3 0 81.8Q0 75.6 2.8 71.4Q5.7 67.2 9.9 64.2Q14.1 61.2 18 58.8L39.1 45.6Q44.2 42.3 45.9 40.2Q47.5 38 47.5 35.4Q47.5 33.1 46.1 31.5Q44.6 29.9 39.5 29.9Q34.5 29.9 28.9 30.9Q23.3 32 18.2 32Q10.7 32 6 28.4Q1.4 24.8 1.4 17.8Q1.4 11 6.2 7.1Q11.1 3.3 19.5 1.6Q27.8 0 38.1 0Q54.8 0 64 6.2Q73.1 12.5 73.1 25.6Q73.1 34.7 67.9 41.1Q62.7 47.5 53.5 53.6L28.4 70.1H59.4Q67 70.1 71.4 73.9Q75.8 77.6 75.8 84.9Q75.8 92.3 71.4 95.9Q67 99.6 59.4 99.6Z","w":75.8,"eyes":[]},"3":{"d":"M36.6 99.5Q26.9 99.3 18.5 97.8Q10.2 96.3 5.1 92.4Q0 88.5 0 81.4Q0 74.2 3.9 70.4Q7.7 66.5 13.6 66.5Q20.9 66.5 26.5 67.4Q32.2 68.4 38.8 68.4Q44.5 68.4 46.5 66.6Q48.4 64.9 48.4 61.7Q48.4 55.1 37.7 55.1H30Q25.4 55.1 23.3 52.8Q21.3 50.6 21.3 47.5Q21.3 44.2 23.3 42.1Q25.4 39.9 30 39.9H37.7Q42.7 39.9 44.4 37.9Q46 36 46 33Q46 30.5 44.2 29.2Q42.5 27.8 38 27.8Q32.6 27.8 27 29.2Q21.4 30.5 15.5 30.5Q9.1 30.5 4.7 27.7Q0.3 25 0.3 17.1Q0.3 11.7 3.5 8.3Q6.6 5 12.1 3.2Q17.5 1.4 24.1 0.7Q30.7 0 37.6 0Q47.4 0 55.4 2.4Q63.4 4.7 68.2 10Q73 15.3 73 24.4Q73 34.3 66.7 40.4Q60.4 46.4 50.1 46.4V49.4Q57 49.4 62.5 51.6Q68 53.9 71.2 58.8Q74.5 63.6 74.5 71.8Q74.5 81 69.3 87.2Q64.2 93.4 55.6 96.4Q47.1 99.5 36.6 99.5Z","w":74.5,"eyes":[]},"4":{"d":"M58.1 99.6Q51.3 99.6 47.8 95.7Q44.2 91.9 44.2 86V71.6H42.2Q41.5 74.6 39.2 77.7Q36.9 80.9 32.6 82.9Q28.2 84.9 21.4 84.9Q16 84.9 11.1 82.8Q6.1 80.7 3.1 76.5Q0 72.2 0 65.8Q0 60.8 2.1 56.1Q4.2 51.4 8.8 44.5L26.2 18.5Q32.4 9.2 38.6 4.6Q44.8 0 52.4 0Q57.7 0 62.1 1.8Q66.5 3.7 69.2 8.1Q71.9 12.6 71.9 20.4V55.2Q71.9 55.2 73.4 55Q74.9 54.8 76.7 54.8Q81.3 54.8 84.8 57.5Q88.3 60.1 88.3 66.9Q88.3 73.5 84.8 76.3Q81.3 79 76.7 79Q74.9 79 73.4 78.7Q71.9 78.4 71.9 78.4V86Q71.9 91.9 68.5 95.7Q65 99.6 58.1 99.6ZM27 53.2Q26.1 54.5 26.7 55.5Q27.4 56.4 28.8 56.4H44.2V29.3H42.7Z","w":88.3,"eyes":[]},"5":{"d":"M47.9 40.7Q56 40.7 62.3 43.1Q68.7 45.6 72.3 51.5Q75.8 57.4 75.8 68.1Q75.8 77.5 72.5 83.6Q69.2 89.8 63.6 93.3Q57.9 96.7 50.9 98.2Q43.8 99.6 36.2 99.6Q19 99.6 9.5 95.3Q0 91 0 80.6Q0 73.3 4.9 69.3Q9.8 65.3 17.5 66.2Q23.5 66.9 30.5 67.7Q37.6 68.5 45.5 68.4Q50.7 68.4 53.1 66.7Q55.5 65 55.5 61.7Q55.5 57.8 53.1 55.7Q50.7 53.6 45.5 53.6H18.2Q10.9 53.6 6.9 50.9Q3 48.2 3 41.1V18.7Q3 11.7 5.2 7.9Q7.5 4.1 11.5 2.6Q15.5 1.1 20.6 1.1H57.4Q66.2 1.1 69.7 5Q73.3 9 73.3 15.3Q73.3 21.7 69.7 25.8Q66.2 30 57.4 30Q50.3 30 43.4 26.9Q36.4 23.7 31.6 18.3H28.9V40.7Z","w":75.8,"eyes":[]},"6":{"d":"M19.8 44.5Q19.8 44.5 25.3 43Q30.8 41.5 39.9 41.5Q49.7 41.5 57.5 43.5Q65.3 45.5 69.9 51Q74.5 56.6 74.5 67.2Q74.5 82.1 66.2 90.8Q57.9 99.6 39.6 99.6Q27.4 99.6 18.5 95.1Q9.6 90.6 4.8 80.7Q0 70.7 0 54.3Q0 38.1 4.5 25.9Q9 13.7 18.2 6.9Q27.4 0 41.7 0Q57.4 0 64.7 4.4Q71.9 8.8 71.9 16.8Q71.9 23.2 68.6 27Q65.3 30.8 59.8 30.8Q55.2 30.8 50.1 29.6Q44.9 28.4 39.3 28.4Q32.6 28.4 28.2 30.8Q23.9 33.2 21.8 36.9Q19.8 40.6 19.8 44.5ZM21.3 61.1Q21.3 64.9 25 66.5Q28.8 68.1 39.1 68.1Q49.5 68.1 53.1 66.5Q56.7 64.9 56.7 61.1Q56.7 57.4 53.1 55.9Q49.5 54.4 39.1 54.4Q28.8 54.4 25 55.9Q21.3 57.4 21.3 61.1Z","w":74.5,"eyes":[[39.0,61.3,17.7,17.7]]},"7":{"d":"M55.8 21.4Q52 23.7 46.5 26.5Q41 29.3 33.5 31.3Q26.1 33.4 16.3 33.4Q8.1 33.4 4.1 28.8Q0 24.3 0 17.4Q0 10.3 4.1 5.7Q8.1 1.1 16.3 1.1H56.2Q66.2 1.1 71.6 5.8Q76.9 10.6 76.9 20.5Q76.9 25.5 75.3 29.3Q73.7 33.1 71 36.5Q68.2 39.9 65.2 43.6Q62.1 47.2 59.3 51.7Q55.1 58.3 52.5 67.2Q49.9 76 48.8 85.5Q48 92.7 44.3 96.4Q40.6 100.1 33.4 100.3Q26.1 100.4 21.4 96.2Q16.8 92 17 84.4Q17.2 71.2 21.1 60.2Q25 49.3 31.6 42.5Q35.5 38.4 40.1 35.1Q44.6 31.9 48.7 29.5Q52.8 27.1 55.4 25.9Q57.9 24.7 57.9 24.7Z","w":76.9,"eyes":[]},"8":{"d":"M40.3 100Q28.1 100 19 97Q9.9 94 5 87.9Q0 81.8 0 72.6Q0 64.6 2.9 59.2Q5.8 53.7 10.6 50.7Q15.3 47.6 20.8 47.1V45Q12.5 44.1 7.7 39.4Q3 34.7 3 25.6Q3 14 12.5 7Q22 0 40.3 0Q58.6 0 68 7Q77.5 14 77.5 25.6Q77.5 34.7 72.8 39.4Q68.1 44.1 59.8 45V47.1Q65.4 47.6 70.1 50.7Q74.8 53.7 77.7 59.2Q80.6 64.6 80.6 72.6Q80.6 81.8 75.6 87.9Q70.7 94 61.6 97Q52.5 100 40.3 100ZM23.7 31.5Q23.7 35 27.5 36.4Q31.2 37.7 40.3 37.7Q49.4 37.7 53.1 36.4Q56.7 35 56.7 31.5Q56.7 28 53.1 26.7Q49.4 25.4 40.3 25.4Q31.2 25.4 27.5 26.7Q23.7 28 23.7 31.5ZM21.4 61.5Q21.4 65 25.5 66.4Q29.6 67.8 40.3 67.8Q51.3 67.8 55.3 66.4Q59.3 65 59.3 61.5Q59.3 57.9 55.3 56.6Q51.3 55.2 40.3 55.2Q29.6 55.2 25.5 56.6Q21.4 57.9 21.4 61.5Z","w":80.6,"eyes":[[40.2,31.5,16.5,16.5],[40.4,61.5,18.9,18.9]]},"9":{"d":"M54.3 53.1Q51.7 54.1 46.8 55.5Q41.9 56.9 32.8 56.9Q26.6 56.9 20.8 55.8Q14.9 54.8 10.2 52Q5.6 49.3 2.8 44.1Q0 38.9 0 30.7Q0 19.7 5 12.9Q10 6.1 18.2 3.1Q26.5 0 35.7 0Q46.9 0 54.5 3.6Q62 7.2 66.4 13.8Q70.8 20.4 72.7 29.2Q74.6 38.1 74.6 48.7Q74.6 73.3 63.6 86.4Q52.6 99.6 33.6 99.6Q17 99.6 9.6 95.2Q2.2 90.8 2.2 81.4Q2.2 75.4 6 71Q9.8 66.5 15.9 66.5Q21.4 66.5 25.9 67.4Q30.4 68.2 35 68.2Q45.5 68.2 49.9 63.8Q54.3 59.3 54.3 53.1ZM17.6 35.8Q17.6 38.3 19 39.6Q20.4 41 24 41.5Q27.7 42.1 34.5 42.1Q44.5 42.1 48.4 40.8Q52.2 39.5 52.2 35.8Q52.2 32.3 48.4 30.9Q44.5 29.4 34.5 29.4Q27.7 29.4 24 30.1Q20.4 30.7 19 32Q17.6 33.4 17.6 35.8Z","w":74.6,"eyes":[[34.9,35.8,17.3,17.3]]},":":{"d":"M17 44.8Q9 44.8 4.5 40.5Q0 36.2 0 29.2Q0 22 4.5 17.5Q9.1 13 17 13Q24.6 13 29 17.4Q33.5 21.8 33.5 29Q33.5 36.1 29.2 40.4Q24.8 44.8 17 44.8ZM0 80.5Q0 73.3 4.5 68.8Q9.1 64.3 17 64.3Q24.6 64.3 29 68.7Q33.5 73.1 33.5 80.3Q33.5 87.4 29.2 91.7Q24.8 96.1 17 96.1Q9 96.1 4.5 91.8Q0 87.5 0 80.5Z","w":33.5,"eyes":[]}},"dot":{"0":{"d":"M14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[[35.7,50.0,8.9,8.9]]},"1":{"d":"M29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[]},"2":{"d":"M14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[]},"3":{"d":"M0.6 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[]},"4":{"d":"M43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[]},"5":{"d":"M0.6 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[]},"6":{"d":"M29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[[35.7,71.4,8.9,8.9]]},"7":{"d":"M0.6 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[]},"8":{"d":"M14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[[35.7,28.6,8.9,8.9],[35.7,71.4,8.9,8.9]]},"9":{"d":"M14.9 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 7.1a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 21.4a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 50.0a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM57.7 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM43.4 78.6a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM14.9 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM29.1 92.9a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":71.4,"eyes":[[35.7,28.6,8.9,8.9]]},":":{"d":"M0.6 35.7a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0zM0.6 64.3a6.57 6.57 0 1 0 13.14 0a6.57 6.57 0 1 0 -13.14 0z","w":14.3,"eyes":[]}},"pixel":{"0":{"d":"M20 100V80H0V20H20V0H80V20H100V80H80V100ZM40 79.2H60V20.8H40Z","w":100.0,"eyes":[[50.0,50.0,10.0,29.2]]},"1":{"d":"M0 100V80H20V20H0V0H60V80H80V100Z","w":80.0,"eyes":[]},"2":{"d":"M0 100V60H20V40H60V20H0V0H80V20H100V40H80V60H40V80H100V100Z","w":100.0,"eyes":[]},"3":{"d":"M0 100V80H60V60H20V40H60V20H0V0H80V20H100V40H80V60H100V80H80V100Z","w":100.0,"eyes":[]},"4":{"d":"M40 100V60H0V0H80V40H100V60H80V100Z","w":100.0,"eyes":[]},"5":{"d":"M0 100V80H60V60H0V0H100V20H40V40H80V60H100V80H80V100Z","w":100.0,"eyes":[]},"6":{"d":"M20 100V80H0V20H20V0H80V20H40V40H80V60H100V80H80V100ZM40 80H60V60H40Z","w":100.0,"eyes":[[50.0,70.0,10.0,10.0]]},"7":{"d":"M20 100V60H40V40H60V20H0V0H100V40H80V60H60V100Z","w":100.0,"eyes":[]},"8":{"d":"M20 100V80H0V60H20V40H0V20H20V0H80V20H100V40H80V60H100V80H80V100ZM40 39.2H60V20.8H40ZM40 79.2H60V60.8H40Z","w":100.0,"eyes":[[50.0,30.0,10.0,9.2],[50.0,70.0,10.0,9.2]]},"9":{"d":"M20 100V80H60V60H20V40H0V20H20V0H80V20H100V80H80V100ZM40 40H60V20H40Z","w":100.0,"eyes":[[50.0,30.0,10.0,10.0]]},":":{"d":"M0 40V20H40V40ZM0 80V60H40V80Z","w":40.0,"eyes":[]}}};
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var NS="http://www.w3.org/2000/svg";
+var theme="pixel";
+var GAP={ink:9,dot:14.3,pixel:20};
+var TC={ink:"#F1ECFF",dot:"#F0E9ED",pixel:"#E8F8EE"};
+var clockEl=document.getElementById("clock");
+var h12=true;try{h12=Intl.DateTimeFormat(undefined,{hour:"numeric"}).resolvedOptions().hour12!==false}catch(e){}
+var shown="",eyes=[],svg=null;
+
+function timeStr(){
+  var d=new Date(),h=d.getHours(),m=d.getMinutes();
+  if(h12){h=h%12;if(h===0)h=12}
+  var hs=h12?String(h):(h<10?"0"+h:String(h));
+  return hs+":"+(m<10?"0"+m:m);
+}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function build(){
+  var s=timeStr();shown=s+theme;
+  var gl=G[theme],x=0,parts=[];
+  svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("aria-hidden","true");
+  var g=el("g",{},svg),pg=el("g",{},svg);eyes=[];
+  for(var i=0;i<s.length;i++){
+    var c=gl[s[i]];if(!c)continue;
+    var dg=el("g",{transform:"translate("+x+" 0)"},g);
+    el("path",{class:"dg",d:c.d},dg);
+    var pgx=el("g",{transform:"translate("+x+" 0)"},pg);
+    var two=c.eyes.length===2?Math.abs(c.eyes[0][1]-c.eyes[1][1])/2-3:99;
+    c.eyes.forEach(function(e){
+      var cx=e[0],cy=e[1],rx=e[2],ry=e[3],r,p;
+      if(theme==="ink"){el("circle",{class:"dg",cx:cx,cy:cy,r:rx+3},dg);rx=ry=Math.min(rx,two);el("circle",{class:"ew",cx:cx,cy:cy,r:rx},dg)}
+      else if(theme==="pixel")el("rect",{class:"ew",x:cx-rx,y:cy-ry,width:rx*2,height:ry*2},dg);
+      r=rx*(theme==="dot"?1:0.56);
+      if(theme==="pixel"){var sz=Math.min(rx,ry)*1.1;p=el("rect",{class:"pu",x:cx-sz/2,y:cy-sz/2,width:sz,height:sz},pgx)}
+      else p=el("circle",{class:"pu",cx:cx,cy:cy,r:r},pgx);
+      eyes.push({p:p,cx:cx+x,cy:cy,max:theme==="dot"?3:theme==="ink"?rx*0.38:Math.max(0,Math.min(rx,ry)*0.45),ox:x,gx:0,gy:0});
+    });
+    x+=c.w+GAP[theme];
+  }
+  var W=x-GAP[theme];
+  svg.setAttribute("viewBox","-4 -4 "+(W+8)+" 108");
+  clockEl.textContent="";clockEl.appendChild(svg);
+  look();
+}
+function tick(){if(shown!==timeStr()+theme)build()}
+setInterval(tick,1000);
+
+/* pupils */
+var tx=null,ty=null;
+function look(){
+  if(!svg)return;
+  var m=svg.getScreenCTM();if(!m)return;
+  var inv=m.inverse();
+  eyes.forEach(function(e){
+    var dx,dy;
+    if(tx===null){dx=0;dy=0}
+    else{
+      var pt=svg.createSVGPoint();pt.x=tx;pt.y=ty;var q=pt.matrixTransform(inv);
+      dx=q.x-e.cx;dy=q.y-e.cy;
+      var d=Math.sqrt(dx*dx+dy*dy)||1;
+      var k=Math.min(1,d/ (e.max*4+1))*e.max/d;
+      dx*=k;dy*=k;
+    }
+    e.p.style.transform="translate("+dx.toFixed(2)+"px,"+dy.toFixed(2)+"px)";
+  });
+}
+var raf=0;
+addEventListener("pointermove",function(ev){
+  if(ev.pointerType==="touch")return;
+  tx=ev.clientX;ty=ev.clientY;
+  if(!raf)raf=requestAnimationFrame(function(){raf=0;look()});
+},{passive:true});
+var coarse=matchMedia("(pointer: coarse)").matches;
+function wander(){
+  var r=clockEl.getBoundingClientRect();
+  tx=r.left+Math.random()*r.width*1.4-r.width*0.2;
+  ty=r.top+(Math.random()*3-1)*r.height;
+  look();
+}
+if(coarse){addEventListener("pointerdown",function(ev){tx=ev.clientX;ty=ev.clientY;look()},{passive:true});
+  if(!reduce)setInterval(wander,3200);else wander()}
+
+/* wobble */
+function wobble(node){
+  if(reduce||!node.animate)return;
+  node.animate([
+    {transform:"scale(1,1)"},{transform:"scale(1.1,.82)",offset:.22},
+    {transform:"scale(.93,1.1)",offset:.5},{transform:"scale(1.03,.97)",offset:.75},{transform:"scale(1,1)"}
+  ],{duration:560,easing:"ease-out"});
+}
+document.querySelectorAll(".char").forEach(function(b){b.style.transformOrigin="50% 100%";b.addEventListener("click",function(){wobble(b)})});
+clockEl.style.transformOrigin="50% 100%";
+clockEl.addEventListener("click",function(){wobble(clockEl);wander()});
+
+/* theme */
+var CH={ink:"",dot:"-dot",pixel:"-px"};
+var sw=document.querySelectorAll(".sw button");
+function setTheme(t){
+  theme=t;document.documentElement.setAttribute("data-theme",t);
+  sw.forEach(function(b){b.setAttribute("aria-checked",b.dataset.t===t?"true":"false")});
+  document.querySelectorAll("img[data-c]").forEach(function(i){i.src="img/"+i.dataset.c+CH[t]+".png"});
+  document.querySelector('meta[name="theme-color"]').setAttribute("content",TC[t]);
+  build();
+}
+sw.forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.t)})});
+sw.forEach(function(b,i){b.addEventListener("keydown",function(e){
+  var n=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;
+  if(!n)return;e.preventDefault();var o=sw[(i+n+3)%3];o.focus();setTheme(o.dataset.t)})});
+build();
+addEventListener("resize",function(){look()});
+
+/* todo */
+var items=[{t:"Finish the notes",d:true},{t:"Water the plants",d:false},{t:"Call home",d:false}];
+var lefts=["Pay the rent","Return the library book"],brought=false;
+var tl=document.getElementById("tl"),lt=document.getElementById("lt"),bring=document.getElementById("bring");
+var CK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+function render(){
+  tl.textContent="";
+  items.forEach(function(it,i){
+    var li=document.createElement("li"),b=document.createElement("button");
+    b.type="button";b.setAttribute("role","checkbox");b.setAttribute("aria-checked",it.d?"true":"false");
+    var bx=document.createElement("span");bx.className="box";bx.innerHTML=CK;
+    var tx=document.createElement("span");tx.className="tx";tx.textContent=it.t;
+    b.appendChild(bx);b.appendChild(tx);
+    b.addEventListener("click",function(){it.d=!it.d;render();tl.children[i].firstChild.focus()});
+    li.appendChild(b);tl.appendChild(li);
+  });
+  lt.textContent=brought?"Yesterday's leftovers are here":lefts.length+" left from yesterday";
+  bring.disabled=brought;
+}
+bring.addEventListener("click",function(){
+  if(brought)return;brought=true;
+  lefts.forEach(function(t){items.push({t:t,d:false})});render();
+});
+render();
+
+/* group */
+var go=document.getElementById("gopen"),gp=document.getElementById("gp"),gc=document.getElementById("gclose");
+function gset(o){gp.hidden=!o;go.hidden=o;go.setAttribute("aria-expanded",o?"true":"false");(o?gc:go).focus()}
+go.addEventListener("click",function(){gset(true)});
+gc.addEventListener("click",function(){gset(false)});
+gp.addEventListener("keydown",function(e){if(e.key==="Escape")gset(false)});
+
+/* desktop + release */
+if(!/Android/i.test(navigator.userAgent))document.getElementById("desk").hidden=false;
+if(window.fetch){
+  fetch("https://api.github.com/repos/1mystic/sumi-app/releases/latest",{headers:{Accept:"application/vnd.github+json"}})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(j){
+    var v=String(j.tag_name||"").replace(/^v/i,"");
+    var a=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];
+    if(v){
+      var t="Version "+v;
+      if(a&&a.size)t+=", "+(a.size/1048576).toFixed(1)+" MB";
+      var e=document.getElementById("ver");e.textContent=t;e.hidden=false;
+    }
+    var lines=String(j.body||"").split(/\r?\n/).map(function(l){return l.trim()});
+    var bl=lines.filter(function(l){return /^[-*+]\s+/.test(l)});
+    if(!bl.length)bl=lines.filter(function(l){return l&&!/^#/.test(l)});
+    bl=bl.slice(0,6).map(function(l){return l.replace(/^[-*+]\s+/,"").replace(/[*_`]/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")}).filter(Boolean);
+    if(bl.length){
+      var ul=document.getElementById("nl");
+      bl.forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+      document.getElementById("new").hidden=false;
+    }
+  }).catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
