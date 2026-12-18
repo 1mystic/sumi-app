@@ -375,7 +375,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);justify-content
    <div class="w"><h3>Clocks</h3><p>Big clocks for the home screen. In ink, dots and pixel the digits have googly eyes that look around.</p></div>
    <div class="w"><h3>App groups</h3><p>A group shows a picture of your choice on the front. Tap it and your apps open in a panel.</p></div>
    <div class="w"><h3>To-do list</h3><p>A fresh list every day. What you did not finish waits for you, and one tap brings it in.</p></div>
-   <div class="w"><h3>App dock</h3><p>A row of four or five apps, in every theme.</p></div>
+   <div class="w"><h3>Open apps fast</h3><p>Four or five apps in a row, up to seven in a wheel, or a search bar that finds any app.</p></div>
    <div class="w"><h3>Dotted widgets</h3><p>The day, the weather, one app, an app grid and the torch, drawn in dots.</p></div>
    <div class="w"><h3>Time and more</h3><p>A week strip, a month calendar, time left in the year, a countdown, battery, notes and instant photos.</p></div>
    <div class="w"><h3>Looks</h3><p>Ink, dots, pixel, paper and classic. A dark mode for every card, and wallpapers you can recolour.</p></div>
@@ -622,9 +622,9 @@ group(document.getElementById("pgo"),document.getElementById("pgp"),document.get
 
 /* gallery */
 var HOME=[["ink","Ink","ink"],["inkdesk","Ink with a desk","ink"],["dot","Dots","dot"],["dotboard","Dot board","dot"],["dotdesk","Dots with a desk","dot"],["pixel","Pixel","pixel"],["pixeldesk","Pixel with a desk","pixel"],["paper","Paper","paper"],["paperdesk","Paper with a desk","paper"],["classic","Classic","classic"],["classiccard","Classic cards","classic"]];
-var WID=[["clock_paper","Paper clock","paper",640,260],["clock_classic","Classic clock","classic",640,260],["day","Day card","dot",300,300],["weather","Weather","dot",260,260],["app","One app","dot",300,140],["grid","App grid","dot",300,300],["torch","Torch","dot",180,180],["folder","Folder","paper",220,260],["cover_paper","App group","paper",360,380],["todo_paper","To-do","paper",360,272],["dock_classic","App dock","classic",360,99],["month","Month","ink",360,185],["week","Week","pixel",360,174],["countdown","Countdown","pixel",360,180],["left","Time left","pixel",360,152],["battery","Battery","pixel",200,400],["note","Note","ink",360,284],["photo","Instant photo","ink",340,420]];
-var WS={clock_paper:[360,146],clock_classic:[360,146],day:[300,300],weather:[260,260],app:[300,140],grid:[300,300],torch:[180,180],folder:[220,260],cover_paper:[360,380],todo_paper:[360,272],dock_classic:[360,99],month:[360,185],week:[360,174],countdown:[360,180],left:[360,152],battery:[200,400],note:[360,284],photo:[340,420]};
-var WIDE={clock_paper:1,clock_classic:1,dock_classic:1,month:1,week:1,countdown:1,left:1,todo_paper:1,app:1};
+var WID=[["clock_paper","Paper clock","paper",640,260],["clock_classic","Classic clock","classic",640,260],["day","Day card","dot",300,300],["weather","Weather","dot",260,260],["app","One app","dot",300,140],["wheel","App wheel","ink",300,300],["search","App search","ink",360,90],["grid","App grid","dot",300,300],["torch","Torch","dot",180,180],["folder","Folder","paper",220,260],["cover_paper","App group","paper",360,380],["todo_paper","To-do","paper",360,272],["dock_classic","App dock","classic",360,99],["month","Month","ink",360,185],["week","Week","pixel",360,174],["countdown","Countdown","pixel",360,180],["left","Time left","pixel",360,152],["battery","Battery","pixel",200,400],["note","Note","ink",360,284],["photo","Instant photo","ink",340,420]];
+var WS={search:[360,89],wheel:[300,300],clock_paper:[360,146],clock_classic:[360,146],day:[300,300],weather:[260,260],app:[300,140],grid:[300,300],torch:[180,180],folder:[220,260],cover_paper:[360,380],todo_paper:[360,272],dock_classic:[360,99],month:[360,185],week:[360,174],countdown:[360,180],left:[360,152],battery:[200,400],note:[360,284],photo:[340,420]};
+var WIDE={clock_paper:1,clock_classic:1,dock_classic:1,month:1,week:1,countdown:1,left:1,todo_paper:1,search:1,app:1};
 var TN={ink:"ink",dot:"dots",pixel:"pixel",paper:"paper",classic:"classic"};
 var homes=document.getElementById("homes"),wids=document.getElementById("wids"),lb=document.getElementById("lb");
 var tiles=[];
